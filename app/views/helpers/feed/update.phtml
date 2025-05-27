@@ -783,13 +783,16 @@
 					</select>
 					<div class="stick">
 						<?php
-							$postFields = $this->feed->attributeArray('curl_params')[CURLOPT_POSTFIELDS] ?? '';
-							if (!is_string($postFields)) {
-								$postFields = '';
+						$attribute = '';
+						if ($this->feed->attributeArray('curl_params') !== null && array_key_exists('CURLOPT_POSTFIELDS', $this->feed->attributeArray('curl_params'))) {
+							$attribute = $this->feed->attributeArray('curl_params')[CURLOPT_POSTFIELDS];
+							if (is_string($attribute) === false) {
+								$attribute = '';
 							}
+						}
 						?>
 						<input type="text" name="curl_fields" id="curl_fields" value="<?=
-							htmlspecialchars($postFields, ENT_COMPAT, 'UTF-8')
+							htmlspecialchars($attribute, ENT_COMPAT, 'UTF-8')
 						?>" placeholder="<?= _t('sub.feed.method_postparams') ?>" />
 					</div>
 					<p class="help"><?= _i('help') ?> <?= _t('sub.feed.method_help') ?></p>
@@ -817,10 +820,15 @@
 			<div class="form-group">
 				<label class="group-name" for="http_headers"><?= _t('sub.feed.http_headers') ?></label>
 				<div class="group-controls">
-					<?php
-						$httpHeaders = $this->feed->attributeArray('curl_params')[CURLOPT_HTTPHEADER] ?? [];
-						if (!is_array($httpHeaders)) {
-							$httpHeaders = [];
+					<textarea class="valid-json" id="http_headers" name="http_headers" rows="3" cols="64"
+							  spellcheck="false">
+						<?php
+						$attributesArray = [];
+						if ($this->feed->attributeArray('curl_params') !== null && array_key_exists('CURLOPT_HTTPHEADER', $this->feed->attributeArray('curl_params'))) {
+							$attributesArray = $this->feed->attributeArray('curl_params')[CURLOPT_HTTPHEADER];
+							if (is_array($attributesArray) === false) {
+								$attributesArray = [];
+							}
 						}
 						$httpHeaders = array_filter($httpHeaders, 'is_string');
 						// Remove headers problematic for security
@@ -831,7 +839,8 @@
 						foreach ($httpHeaders as $header) {
 							echo htmlspecialchars($header, ENT_NOQUOTES, 'UTF-8'), PHP_EOL;
 						}
-					?></textarea>
+						?>
+					</textarea>
 					<p class="help"><?= _i('help') ?> <?= _t('sub.feed.http_headers_help') ?></p>
 				</div>
 			</div>
